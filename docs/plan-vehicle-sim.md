@@ -68,7 +68,7 @@ Main PC (optional)           Laptop (RTX 4060)              Cloud
 │ 12 Docker vECUs  │──UDP──►│ Godot render      │──NVENC──►│ WebRTC relay │──► Browser
 │ if RAM needed    │◄──UDP──│ + physics (GPU)   │          │              │
 └──────────────────┘         └───────────────────┘          └──────────────┘
-     LAN 192.168.0.x              192.168.0.158          sim.taktflow-systems.com
+     LAN                          <laptop-ip>            sim.taktflow-systems.com
 ```
 
 - NVENC hardware encode: ~1% GPU overhead
