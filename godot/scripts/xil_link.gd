@@ -82,6 +82,8 @@ func _prepare_car() -> void:
 	car.linear_damp = 0.0
 	_ray = car.get_node("LidarRay")
 	_ray.add_exception(car)
+	# at an impact the start point is in the block: without this the ray passes through and reads clear
+	_ray.hit_from_inside = true
 
 func _connect() -> bool:
 	var address: PackedStringArray = str(options["xil"]).rsplit(":", true, 1)
