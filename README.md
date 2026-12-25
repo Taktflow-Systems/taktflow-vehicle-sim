@@ -66,7 +66,15 @@ Main PC (Linux):  Docker containers + bridge
 Laptop (Windows): Godot rendering (GPU)
 ```
 
-Edit `udp_client.gd` → change `BRIDGE_HOST` to the main PC's IP.
+Name the other machine at start. Both default to `127.0.0.1` (one computer).
+
+| Who | Setting |
+|---|---|
+| Godot, host of the bridge and fault service | `<godot> --path godot -- --bridge-host=<main-pc>` or `TAKTFLOW_BRIDGE_HOST` |
+| `bridge/bridge.py`, host of Godot | `--godot-host <laptop>` or `GODOT_HOST` |
+| `test_bridge_connection.py`, host of the bridge | `--bridge-ip <main-pc>` or `TAKTFLOW_BRIDGE_HOST` |
+
+When Godot is started from the editor, set the variable before the editor starts.
 
 ### Mode 4: Stepped by a test world (lockstep, headless)
 

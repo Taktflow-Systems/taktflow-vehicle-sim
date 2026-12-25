@@ -2,7 +2,8 @@ extends Control
 ## Fault injection panel — triggers faults via REST API to fault-inject service.
 ## Random mode: 10% chance every 5 seconds. Shows state transitions + DTCs.
 
-const FAULT_API := "http://192.168.0.195:8091"
+# The fault service runs beside the bridge (udp_client.gd says how to name the host).
+var _fault_api := "http://%s:8091" % preload("res://scripts/udp_client.gd").bridge_host()
 
 # All faults from safety analysis, mapped to REST API scenarios
 const FAULTS := {
@@ -168,7 +169,7 @@ func _trigger_fault_by_index(idx: int) -> void:
 	_trigger_fault(fault_name, scenario)
 
 func _trigger_fault(fault_name: String, scenario: String) -> void:
-	var url := FAULT_API + "/api/fault/scenario/" + scenario
+	var url := _fault_api + "/api/fault/scenario/" + scenario
 	_http.request(url, [], HTTPClient.METHOD_POST)
 
 	# Start FTTI timer
@@ -179,7 +180,7 @@ func _trigger_fault(fault_name: String, scenario: String) -> void:
 	_log("[color=yellow]INJECT:[/color] " + fault_name)
 
 func _on_reset_pressed() -> void:
-	var url := FAULT_API + "/api/fault/reset"
+	var url := _fault_api + "/api/fault/reset"
 	_http.request(url, [], HTTPClient.METHOD_POST)
 	_ftti_active = false
 	_ftti_timer_label.text = "-- ms"

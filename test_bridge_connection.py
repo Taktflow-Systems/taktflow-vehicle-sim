@@ -5,18 +5,20 @@ Run on Windows PC to verify UDP path to Pi godot-bridge container.
 
 Usage:
     python test_bridge_connection.py
-    python test_bridge_connection.py --bridge-ip 192.168.0.195
+    python test_bridge_connection.py --bridge-ip <pi-ip>
 """
 
 import argparse
 import json
+import os
 import socket
 import time
 import sys
 
 def main():
     parser = argparse.ArgumentParser(description="Test Godot↔Bridge UDP connection")
-    parser.add_argument("--bridge-ip", default="192.168.0.195", help="Pi IP (bridge host)")
+    parser.add_argument("--bridge-ip", default=os.environ.get("TAKTFLOW_BRIDGE_HOST", "127.0.0.1"),
+                        help="bridge host (or TAKTFLOW_BRIDGE_HOST)")
     args = parser.parse_args()
 
     BRIDGE_IP = args.bridge_ip
