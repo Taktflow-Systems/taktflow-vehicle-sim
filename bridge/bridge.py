@@ -118,7 +118,7 @@ class CarBridge:
     def __init__(self, car_index: int, can_interface: str,
                  godot_sensor_port: int, godot_actuator_port: int,
                  spi_pedal_port: int, use_can: bool = True,
-                 godot_host: str = "192.168.0.158"):
+                 godot_host: str = "127.0.0.1"):
         self.car_index = car_index
         self.can_interface = can_interface
         self.use_can = use_can and HAS_CAN
@@ -378,7 +378,7 @@ class StandaloneEcho:
     This lets Godot run standalone with keyboard controls + dashboard working."""
 
     def __init__(self, car_index: int, sensor_port: int, actuator_port: int,
-                 godot_host: str = "192.168.0.158"):
+                 godot_host: str = "127.0.0.1"):
         self.car_index = car_index
         self.sensor_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.sensor_sock.bind(("0.0.0.0", sensor_port))
@@ -429,7 +429,8 @@ def main():
     parser.add_argument("--no-can", action="store_true", help="Run without CAN (standalone echo)")
     parser.add_argument("--rate", type=int, default=100, help="Bridge tick rate in Hz")
     parser.add_argument("--vcan-start", type=int, default=1, help="Starting vcan index (default 1, vcan0 reserved for SIL)")
-    parser.add_argument("--godot-host", type=str, default="192.168.0.158", help="Godot laptop IP address")
+    parser.add_argument("--godot-host", type=str, default=os.environ.get("GODOT_HOST", "127.0.0.1"),
+                        help="host Godot runs on (or GODOT_HOST)")
     args = parser.parse_args()
 
     num_cars = max(1, min(3, args.cars))

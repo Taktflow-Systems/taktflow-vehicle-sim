@@ -8,18 +8,25 @@ signal actuator_data_received(data: Dictionary)
 # Port mapping: Car 0 = 5001/5002, Car 1 = 5003/5004, Car 2 = 5005/5006
 const BASE_SEND_PORT := 5001
 const BASE_RECV_PORT := 5002
-const BRIDGE_HOST := "192.168.0.195"  # Raspberry Pi on LAN
 const MAX_CARS := 3
 
 var _recv_sockets: Array[PacketPeerUDP] = []
 var _send_sockets: Array[PacketPeerUDP] = []
 var _connected := false
 
+## Host of the bridge: start option "-- --bridge-host=<host>", else TAKTFLOW_BRIDGE_HOST, else this computer.
+static func bridge_host() -> String:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--bridge-host="):
+			return arg.get_slice("=", 1)
+	var named := OS.get_environment("TAKTFLOW_BRIDGE_HOST")
+	return named if not named.is_empty() else "127.0.0.1"
+
 func _ready() -> void:
 	for i in range(MAX_CARS):
 		# Send socket (sensor data → bridge)
 		var send_sock := PacketPeerUDP.new()
-		send_sock.set_dest_address(BRIDGE_HOST, BASE_SEND_PORT + i * 2)
+		send_sock.set_dest_address(bridge_host(), BASE_SEND_PORT + i * 2)
 		_send_sockets.append(send_sock)
 
 		# Receive socket (actuator commands ← bridge)

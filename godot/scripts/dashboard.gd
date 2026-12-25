@@ -168,9 +168,9 @@ func _on_reset_pressed() -> void:
 	_reset_btn.text = "RESETTING..."
 	_reset_btn.disabled = true
 
-	# Send reset command to bridge on Pi via UDP port 5099
+	# Send reset command to the bridge via UDP port 5099
 	var sock := PacketPeerUDP.new()
-	sock.set_dest_address("192.168.0.195", 5099)
+	sock.set_dest_address(preload("res://scripts/udp_client.gd").bridge_host(), 5099)
 	var cmd := JSON.stringify({"cmd": "reset_ecu"})
 	sock.put_packet(cmd.to_utf8_buffer())
 	sock.close()
