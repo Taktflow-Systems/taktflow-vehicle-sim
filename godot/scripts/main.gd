@@ -4,24 +4,60 @@ const VehicleController = preload("res://scripts/vehicle_controller.gd")
 const CameraFollow = preload("res://scripts/camera_follow.gd")
 const Dashboard = preload("res://scripts/dashboard.gd")
 const FaultPanel = preload("res://scripts/fault_panel.gd")
+const XilLink = preload("res://scripts/xil_link.gd")
 
 var cars: Array[VehicleBody3D] = []
 var active_car_index := 0
 var camera: Camera3D
 var dashboard_control: Control
+# Set when a plant drives one car in lockstep (user argument --xil).
+var xil := {}
 
 # Starting positions for reset
 var _start_positions := []
 var _start_rotations := []
 
 func _ready() -> void:
+	xil = XilLink.parse_options()
+	if xil.has("xil"):
+		seed(xil["seed"])
 	_create_environment()
 	_create_track()
 	_create_player_car()
 	_create_ai_cars(5)
+	if xil.has("xil"):
+		_select_xil_car()
 	_create_camera()
 	_create_dashboard()
 	_create_fault_panel()
+	if xil.has("xil"):
+		_start_xil_link()
+
+# ── Lockstep plant ───────────────────────────────────────────
+
+func _select_xil_car() -> void:
+	if xil["car"] < 0 or xil["car"] >= cars.size():
+		printerr("[xil] --car must be from 0 to %d" % (cars.size() - 1))
+		get_tree().quit(2)
+		return
+	active_car_index = xil["car"]
+	cars[active_car_index].ai_mode = false
+	cars[active_car_index].xil_mode = true
+	if not xil["traffic"]:
+		for car in cars.duplicate():
+			if not car.xil_mode:
+				car.free()
+		cars.assign(cars.filter(is_instance_valid))
+		active_car_index = 0
+
+func _start_xil_link() -> void:
+	if cars.is_empty() or not cars[active_car_index].xil_mode:
+		return
+	var link := XilLink.new()
+	link.name = "XilLink"
+	link.car = cars[active_car_index]
+	link.options = xil
+	add_child(link)
 
 # ── Environment ──────────────────────────────────────────────
 
@@ -409,7 +445,7 @@ func _create_camera() -> void:
 	camera.fov = 65.0
 	camera.far = 500.0
 	add_child(camera)
-	camera.set("target", cars[0])
+	camera.set("target", cars[active_car_index])
 
 # ── Dashboard ────────────────────────────────────────────────
 
@@ -436,6 +472,9 @@ func _create_fault_panel() -> void:
 # ── Input ────────────────────────────────────────────────────
 
 func _input(event: InputEvent) -> void:
+	# In a lockstep run no key may change the scene, or equal runs would differ.
+	if xil.has("xil"):
+		return
 	if event.is_action_pressed("switch_car"):
 		active_car_index = (active_car_index + 1) % cars.size()
 		camera.set("target", cars[active_car_index])

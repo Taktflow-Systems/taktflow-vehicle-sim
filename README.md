@@ -68,6 +68,17 @@ Laptop (Windows): Godot rendering (GPU)
 
 Edit `udp_client.gd` → change `BRIDGE_HOST` to the main PC's IP.
 
+### Mode 4: Stepped by a test world (lockstep, headless)
+
+A test program can own the clock and move one car step by step, without bridge, Docker or CAN:
+
+```bash
+<godot> --headless --path godot --fixed-fps 100 -- --xil=127.0.0.1:<port> --seed=1 --no-traffic
+```
+
+The simulator connects to that address and runs one physics tick per message. Start options and messages:
+[docs/lockstep-protocol.md](docs/lockstep-protocol.md).
+
 ## Project Structure
 
 ```
@@ -79,6 +90,7 @@ godot/
     ├── vehicle_controller.gd  # Keyboard + vECU control, sensor data
     ├── camera_follow.gd       # Chase / top-down / cockpit camera
     ├── udp_client.gd          # UDP networking (autoload singleton)
+    ├── xil_link.gd            # Lockstep link to a test world (--xil)
     └── dashboard.gd           # HUD: speed, RPM, temp, ECU status
 
 bridge/

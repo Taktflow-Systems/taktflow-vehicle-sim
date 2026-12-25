@@ -10,6 +10,8 @@ var max_reverse_force := 800.0
 # Control mode
 var vecu_mode := false
 var ai_mode := false
+# The lockstep link drives this car; nothing here may touch its forces.
+var xil_mode := false
 
 # vECU state
 var vecu_torque_pct := 0.0
@@ -46,6 +48,9 @@ func _ready() -> void:
 	call_deferred("_setup_lidar")
 
 func _physics_process(delta: float) -> void:
+	if xil_mode:
+		return
+
 	# Always capture user input (for forwarding to bridge in vECU mode)
 	_capture_user_input()
 

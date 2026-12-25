@@ -16,6 +16,9 @@ var _send_sockets: Array[PacketPeerUDP] = []
 var _connected := false
 
 func _ready() -> void:
+	# A lockstep run has no bridge: bind no socket, so there is no firewall question.
+	if preload("res://scripts/xil_link.gd").parse_options().has("xil"):
+		return
 	for i in range(MAX_CARS):
 		# Send socket (sensor data → bridge)
 		var send_sock := PacketPeerUDP.new()
